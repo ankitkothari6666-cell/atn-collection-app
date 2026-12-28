@@ -6,7 +6,8 @@ Mobile collection receipt app with **Cash Denomination Counter**, **Tally Matchi
 
 ## Download Android App (APK)
 
-- **Latest Release (v9.1):** [Download ATN-Collection.apk](https://github.com/ankitkothari6666-cell/atn-collection-app/releases/download/v9.1/ATN-Collection.apk)
+- **Download Page (Recommended):** [ATN Collection Download Page](https://ankitkothari6666-cell.github.io/atn-collection-app/download.html)
+- **Direct APK Download (v9.1):** [ATN-Collection.apk](https://ankitkothari6666-cell.github.io/atn-collection-app/ATN-Collection.apk)
 - **Live Web App (Browser / iPhone):** https://ankitkothari6666-cell.github.io/atn-collection-app/
 
 ### Android Install Steps

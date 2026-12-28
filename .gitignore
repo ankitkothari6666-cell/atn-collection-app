@@ -2,4 +2,5 @@ build/
 *.keystore
 *.jks
 *.apk
+!docs/ATN-Collection.apk
 .DS_Store
