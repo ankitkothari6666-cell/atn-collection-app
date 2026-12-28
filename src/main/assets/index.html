@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ATN Collection App</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ATN Collection" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --wa: #16a34a;
+      --save: #1d4ed8;
+      --radius: 12px;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Noto Sans Devanagari', Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-bar-title {
+      min-width: 0;
+    }
+    .app-bar-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      letter-spacing: 0.2px;
+    }
+    .app-bar-main {
+      font-size: 18px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+    }
+    .icon-btn:active {
+      background: rgba(255,255,255,0.28);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px calc(var(--nav-h) + 28px);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Status Pill */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .status-collector {
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sync-pill {
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .sync-pill.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .sync-pill.busy {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .sync-pill.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Receipt Top Header */
+    .receipt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .num-locked {
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 16px;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      padding: 5px 11px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 10px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    input[type="date"] {
+      min-height: 40px;
+      font-size: 14px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Edit Banner */
+    .edit-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 13px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .edit-banner-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Tally Card */
+    .tally-card {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+    }
+    .tally-status {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .tally-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .tally-diff { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .tally-neutral { background: #f8fafc; color: #475569; border: 1px solid var(--border-soft); }
+
+    /* Cash Counter */
+    .cash-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+    }
+    .stat-box.notes { background: #fff7ed; border-color: #fdba74; }
+    .stat-box.cash { background: #f0fdf4; border-color: #86efac; }
+    .stat-box.total { background: #eff6ff; border-color: #93c5fd; }
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .denom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .denom-row {
+      display: grid;
+      grid-template-columns: 54px auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      padding: 6px 8px;
+      border-radius: 9px;
+    }
+    .denom-val {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-light);
+      border-radius: 7px;
+      text-align: center;
+      padding: 5px 2px;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active {
+      background: #cbd5e1;
+    }
+    .stepper input {
+      width: 56px;
+      min-height: 36px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-radius: 0;
+      text-align: center;
+      padding: 4px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: none !important;
+    }
+    .denom-eq {
+      font-weight: 800;
+      font-size: 14px;
+      color: #1e293b;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Grand Total Bar */
+    .total-bar {
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border: 2px solid #4ade80;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .total-bar-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .total-bar-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #14532d;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    button:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-save { background: var(--save); color: #fff; font-size: 16px; min-height: 48px; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-pdf { background: #334155; color: #fff; }
+    .btn-csv { background: #6d28d9; color: #fff; }
+    .btn-sync { background: #0284c7; color: #fff; }
+    .btn-reset { background: #e2e8f0; color: #1e293b; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .btn-danger-solid { background: var(--danger); color: #fff; }
+    .btn-pick { background: var(--primary); color: #fff; white-space: nowrap; flex-shrink: 0; padding: 0 12px; font-size: 13px; }
+    .btn-cancel { background: #475569; color: #fff; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.52); z-index: 90; display: none; align-items: flex-end; justify-content: center; padding: 10px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 480px; max-height: 84vh; background: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+    .modal-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 80px; }
+    .party-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid var(--border-soft); border-radius: 9px; background: #f8fafc; cursor: pointer; }
+    .party-item-name { font-weight: 700; font-size: 14px; }
+    .party-item-phone { font-size: 12px; color: var(--muted); }
+    .party-del { background: transparent; color: var(--danger); min-height: 30px; padding: 4px 8px; font-size: 14px; }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .action-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sum-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .sum-box.grand {
+      grid-column: 1 / -1;
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .sum-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .sum-box.grand .sum-box-label {
+      color: #1e40af;
+    }
+    .sum-box-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .sum-box.grand .sum-box-val {
+      font-size: 22px;
+    }
+
+    /* Denomination Chips */
+    .denom-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .denom-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .denom-chip.nonzero {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Mobile Receipt List Cards */
+    .receipt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .r-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .r-card:active {
+      background: #f0fdfa;
+    }
+    .r-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .r-card-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .r-card-no {
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fee2e2;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 5px;
+    }
+    .r-card-total {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+    .r-card-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .r-card-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .mode-pill.cash { background: #dcfce7; color: #166534; }
+    .mode-pill.upi { background: #e0f2fe; color: #075985; }
+    .mode-pill.cheque { background: #f3e8ff; color: #6b21a8; }
+    .mode-pill.tally-ok { background: #dcfce7; color: #166534; }
+    .mode-pill.tally-diff { background: #fee2e2; color: #991b1b; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty-state-icon {
+      font-size: 38px;
+      margin-bottom: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .nav-btn {
+      background: transparent;
+      color: #64748b;
+      border-radius: 0;
+      min-height: 0;
+      padding: 6px 4px;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-btn .nav-ico {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 3px 0 var(--primary);
+    }
+    .nav-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 3px;
+      vertical-align: top;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 16px);
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Helper note */
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Print-Only Clean Report Table */
+    .print-only { display: none; }
+    .report-header {
+      text-align: center;
+      border-bottom: 2px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .report-header h3 { margin: 2px 0; font-size: 18px; }
+    .report-header p { margin: 2px 0; font-size: 12px; color: #333; }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 10px;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #333;
+      padding: 5px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .print-table th { background: #eef2f6; }
+    .print-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .print-summary div {
+      border: 1px solid #333;
+      padding: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .print-denoms {
+      margin-top: 8px;
+      border: 1px solid #333;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .muted-small { font-size: 10px; color: #444; }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #fff !important; }
+      .main-wrap { max-width: 100%; padding: 0; }
+    }
+
+    @media (max-width: 360px) {
+      .denom-row {
+        grid-template-columns: 46px auto 1fr;
+        gap: 5px;
+      }
+      .step-btn { width: 32px; }
+      .stepper input { width: 46px; }
+      .action-grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-bar no-print">
+    <div class="app-bar-title">
+      <div class="app-bar-sub">॥ श्री अरिहंतः नमः ॥</div>
+      <div class="app-bar-main">ATN Collection</div>
+    </div>
+    <div class="app-bar-right">
+      <button type="button" class="icon-btn" title="Sheet से ताज़ा करें" onclick="fetchFromSheet()">🔄</button>
+      <button type="button" class="icon-btn" title="सेटिंग्स" onclick="switchTab('settings')">⚙️</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- Status Strip (shown on receipt & history tabs) -->
+    <div class="status-bar no-print" id="statusBar">
+      <div class="status-collector" id="collectorBadge">👤 साथी: नाम सेट करें</div>
+      <div class="sync-pill" id="syncStatus">Local Save</div>
+    </div>
+
+    <!-- ============ TAB 1: RECEIPT ============ -->
+    <section class="tab-panel active no-print" id="tab-receipt">
+
+      <div class="edit-banner" id="editBanner">
+        <span id="editBannerText">रसीद एडिट मोड चालू है</span>
+        <div class="edit-banner-actions">
+          <button type="button" class="btn-danger-solid btn-sm" onclick="deleteCurrentEdit()">हटाएँ</button>
+          <button type="button" class="btn-cancel btn-sm" onclick="cancelEdit()">रद्द</button>
+        </div>
+      </div>
+
+      <!-- Receipt Info Card -->
+      <div class="card">
+        <div class="receipt-meta">
+          <div>
+            <span style="font-size:12px; color:#475569; font-weight:700;">ATN RECEIPT</span><br/>
+            <span class="num-locked" id="receiptNoDisplay">🔒 1</span>
+          </div>
+          <div style="min-width: 150px;">
+            <label for="receiptDate" style="margin-bottom:2px;">दिनांक</label>
+            <input type="date" id="receiptDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="partyName">दुकान / पार्टी का नाम *</label>
+          <div class="input-row">
+            <input type="text" id="partyName" list="partySuggestions" oninput="maybeFillPartyPhone()" placeholder="पार्टी का नाम लिखें..." autocomplete="off" />
+            <button type="button" class="btn-reset btn-sm" style="min-height:44px; padding:0 10px;" onclick="openPartyBook('party')">पार्टी बुक</button>
+          </div>
+          <datalist id="partySuggestions"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="partyPhone">पार्टी WhatsApp नंबर</label>
+          <div class="input-row">
+            <input type="tel" id="partyPhone" inputmode="numeric" placeholder="9198XXXXXXXX" />
+            <button type="button" class="btn-pick" onclick="pickContact('party')">📒 Phonebook</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tally Match Card -->
+      <div class="card tally-card">
+        <div class="field">
+          <label for="tallyAmount">⚖️ Tally राशि (₹)</label>
+          <input type="number" id="tallyAmount" inputmode="decimal" step="any" min="0" placeholder="मिलान के लिए Tally राशि डालें" oninput="updateLiveTotal()" />
+        </div>
+        <div class="tally-status tally-neutral" id="tallyStatus">Tally राशि डालें तो मिलान दिखेगा।</div>
+      </div>
+
+      <!-- Cash Counter Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💵 Cash Counter</div>
+          <button type="button" class="btn-danger btn-sm" onclick="clearCashCounter()">नोट साफ़ करें</button>
+        </div>
+
+        <div class="cash-stats">
+          <div class="stat-box notes">
+            <div class="stat-label">Total Notes</div>
+            <div class="stat-val" id="totalNotes">0</div>
+          </div>
+          <div class="stat-box cash">
+            <div class="stat-label">Cash Total</div>
+            <div class="stat-val" id="cashTotalDisplay">₹0</div>
+          </div>
+          <div class="stat-box total">
+            <div class="stat-label">Receipt Total</div>
+            <div class="stat-val" id="receiptTotalTop">₹0</div>
+          </div>
+        </div>
+
+        <div class="denom-list" id="denomList"></div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="manualCashAmt">Extra Cash (₹)</label>
+            <input type="number" id="manualCashAmt" inputmode="decimal" step="any" min="0" placeholder="₹0" oninput="updateLiveTotal()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="cashNote">Cash नोट</label>
+            <input type="text" id="cashNote" placeholder="कोई विवरण..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Online / UPI Card -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">📱 Online / UPI राशि</div>
+        <input type="number" id="upiAmt" inputmode="decimal" step="any" min="0" placeholder="Online / UPI राशि (₹)" oninput="updateLiveTotal()" />
+      </div>
+
+      <!-- Cheque Card -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">🧾 Cheque राशि</div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="chequeAmt">राशि (₹)</label>
+            <input type="number" id="chequeAmt" inputmode="decimal" step="any" min="0" placeholder="₹0" oninput="updateLiveTotal()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="chequeDate">Cheque Date</label>
+            <input type="date" id="chequeDate" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Remarks Card -->
+      <div class="card">
+        <div class="field" style="margin-bottom:0;">
+          <label for="remarks">टिप्पणी / नोट</label>
+          <input type="text" id="remarks" placeholder="कोई अतिरिक्त नोट..." />
+        </div>
+      </div>
+
+      <!-- Grand Total -->
+      <div class="total-bar">
+        <span class="total-bar-label">कुल राशि (Grand Total)</span>
+        <span class="total-bar-val" id="liveTotal">₹0</span>
+      </div>
+
+      <!-- Save & Share Actions -->
+      <button type="button" class="btn-save btn-block" id="saveBtn" onclick="saveReceipt()">💾 रसीद सेव करें</button>
+      <div class="action-grid">
+        <button type="button" class="btn-wa" onclick="shareWhatsApp()">📲 पार्टी को WhatsApp</button>
+        <button type="button" class="btn-reset" onclick="resetCurrentFormConfirm()">🧹 फ़ॉर्म साफ़ करें</button>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: HISTORY / HISAB ============ -->
+    <section class="tab-panel no-print" id="tab-history">
+
+      <div class="card">
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="filterCollector">साथी फ़िल्टर</label>
+            <select id="filterCollector" onchange="renderAll()">
+              <option value="">सभी साथी (All)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="filterDate">दिनांक फ़िल्टर</label>
+            <input type="date" id="filterDate" onchange="renderAll()" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px; margin-bottom:0;">
+          <input type="text" id="searchParty" placeholder="🔍 पार्टी का नाम खोजें..." oninput="renderAll()" />
+        </div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-reset btn-sm" onclick="clearFilters()">फ़िल्टर रीसेट</button>
+        </div>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="summary-grid" id="summaryBox"></div>
+
+      <!-- Denomination Breakdown -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">💵 Denomination Breakdown</div>
+        <div class="denom-chips" id="denomChips"></div>
+      </div>
+
+      <!-- Export / Share Tools -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">📤 रिपोर्ट भेजें / डाउनलोड</div>
+        <button type="button" class="btn-wa btn-block" onclick="shareSathiSummary()">📲 साथी को हिसाब WhatsApp करें</button>
+        <div class="action-grid-3">
+          <button type="button" class="btn-sync" onclick="fetchFromSheet()">🔄 Sync</button>
+          <button type="button" class="btn-pdf" onclick="printCleanPDF()">📄 PDF</button>
+          <button type="button" class="btn-csv" onclick="exportCSV()">📊 CSV</button>
+        </div>
+      </div>
+
+      <!-- Saved Receipts List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 सेव की गई रसीदें (<span id="receiptCountLabel">0</span>)</div>
+          <span style="font-size:11px; color:var(--muted);">एडिट करने हेतु टैप करें</span>
+        </div>
+        <div class="receipt-list" id="receiptCardList"></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: SETTINGS ============ -->
+    <section class="tab-panel no-print" id="tab-settings">
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">👤 कलेक्शन साथी जानकारी</div>
+        <div class="field">
+          <label for="collectorName">कलेक्शन साथी का नाम</label>
+          <input type="text" id="collectorName" placeholder="जैसे: Amit Sahu" oninput="saveCollectorInfo()" />
+          <div class="hint">यह नाम हर नई रसीद और हिसाब सारांश में अपने आप जुड़ेगा।</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">📲 App लिंक WhatsApp पर भेजें</div>
+        <div class="field">
+          <label for="sharePhone">भेजने का नंबर</label>
+          <div class="input-row">
+            <input type="tel" id="sharePhone" inputmode="numeric" placeholder="9198XXXXXXXX" oninput="saveSharePhone()" />
+            <button type="button" class="btn-pick" onclick="pickContact('share')">📒 Phonebook</button>
+          </div>
+        </div>
+        <button type="button" class="btn-wa btn-block" onclick="sendAppOnWhatsApp()">WhatsApp पर App लिंक भेजें</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">☁️ Google Sheet & लिंक सेटिंग</div>
+        <div class="field">
+          <label for="sheetUrlInput">Google Apps Script URL (CLOUD_SHEET_URL)</label>
+          <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="hint">यहाँ अपना Apps Script Web App URL पेस्ट करें, तब रसीदें सीधे Google Sheet में सिंक होंगी।</div>
+        </div>
+        <div class="field">
+          <label for="appLinkInput">Live App Share Link (APP_SHARE_LINK)</label>
+          <input type="url" id="appLinkInput" placeholder="https://..." />
+        </div>
+        <div class="action-grid">
+          <button type="button" class="btn-primary" onclick="saveCloudSettings()">💾 सेटिंग सेव करें</button>
+          <button type="button" class="btn-sync" onclick="fetchFromSheet()">🔄 Sheet टेस्ट / Sync</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">🛡️ डेटा बैकअप / साफ़ करें</div>
+        <div class="action-grid">
+          <button type="button" class="btn-reset" onclick="exportBackupJSON()">⬇️ Backup Export</button>
+          <button type="button" class="btn-reset" onclick="document.getElementById('backupFileInput').click()">⬆️ Backup Import</button>
+        </div>
+        <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+        <button type="button" class="btn-danger btn-block" style="margin-top:10px;" onclick="clearDay()">🗑️ इस फ़ोन का लोकल डेटा साफ़ करें</button>
+        <div class="hint">नोट: लोकल डेटा साफ़ करने से Google Sheet में सेव डेटा सुरक्षित रहेगा।</div>
+      </div>
+
+      <div class="card" style="text-align:center; font-size:12px; color:var(--muted);">
+        <b>ATN Collection App</b> • मोबाइल संस्करण v9<br/>
+        ॥ श्री अरिहंतः नमः ॥
+        <div id="platformInfo" style="margin-top:4px;"></div>
+      </div>
+    </section>
+
+    <!-- ============ PRINT-ONLY REPORT ============ -->
+    <section class="print-only" id="printReport">
+      <div class="report-header">
+        <div>॥ श्री अरिहंतः नमः ॥</div>
+        <h3>ATN Payment Collection Report</h3>
+        <p id="reportDateText"></p>
+      </div>
+      <div class="print-summary" id="printSummary"></div>
+      <div class="print-denoms" id="printDenoms"></div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>दिनांक</th>
+            <th>साथी / पार्टी</th>
+            <th>Cash (₹)</th>
+            <th>Online/UPI (₹)</th>
+            <th>Cheque (₹)</th>
+            <th>Tally / अंतर</th>
+            <th>कुल (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="printTableBody"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button type="button" class="nav-btn active" id="nav-receipt" onclick="switchTab('receipt')">
+      <span class="nav-ico">🧾</span>
+      <span>रसीद</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-history" onclick="switchTab('history')">
+      <span class="nav-ico">📊</span>
+      <span>हिसाब<span class="nav-badge" id="navCountBadge">0</span></span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span class="nav-ico">⚙️</span>
+      <span>सेटिंग</span>
+    </button>
+  </nav>
+
+  <!-- Party Book Modal -->
+  <div class="modal-backdrop no-print" id="partyBookModal">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:0;">
+        <div class="card-title">📒 पार्टी बुक / सेव नंबर</div>
+        <button type="button" class="btn-reset btn-sm" onclick="closePartyBook()">बंद करें</button>
+      </div>
+      <div id="partyBookHint" class="hint" style="display:none; margin-top:0; background:#fffbeb; border:1px solid #fcd34d; padding:7px 9px; border-radius:8px;">
+        इस ब्राउज़र में Phonebook उपलब्ध नहीं है — नीचे से सेव पार्टी चुनें, नई जोड़ें, या <b>.vcf</b> फ़ाइल इम्पोर्ट करें।
+      </div>
+      <input type="text" id="partyBookSearch" placeholder="नाम या नंबर खोजें..." oninput="renderPartyBookList()" />
+      <div class="modal-list" id="partyBookList"></div>
+      <div style="border-top:1px dashed var(--border); padding-top:8px;">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">नई पार्टी जोड़ें</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input type="text" id="newPartyName" placeholder="नाम" />
+          <input type="tel" id="newPartyPhone" inputmode="numeric" placeholder="मोबाइल नंबर" />
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn-primary btn-sm" style="min-height:40px;" onclick="addPartyToBook()">जोड़ें और चुनें</button>
+          <button type="button" class="btn-reset btn-sm" style="min-height:40px;" onclick="document.getElementById('vcfFileInput').click()">.vcf इम्पोर्ट</button>
+        </div>
+        <input type="file" id="vcfFileInput" accept=".vcf,text/vcard" style="display:none;" onchange="importVcfContacts(event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast no-print" id="toast"></div>
+
+  <script>
+    // Default placeholder constants (overridable via in-app Settings!)
+    const DEFAULT_CLOUD_SHEET_URL = '';
+    const DEFAULT_APP_SHARE_LINK = '';
+
+    // Original storage keys preserved for compatibility
+    const STORAGE_KEY = 'atn_receipts_shared_v1';
+    const NUM_KEY = 'atn_next_no_shared_v1';
+    const COLLECTOR_KEY = 'atn_collector_name_shared_v1';
+    const SHARE_PHONE_KEY = 'atn_share_phone_v1';
+    const SHEET_URL_KEY = 'atn_cloud_sheet_url_v1';
+    const APP_LINK_KEY = 'atn_app_share_link_v1';
+    const PARTY_BOOK_KEY = 'atn_party_book_v1';
+    let partyBookTarget = 'party';
+
+    const DENOMS = [500, 200, 100, 50, 20, 10, 5, 1];
+
+    let editingIndex = null;
+    let editingReceiptNo = null;
+    let currentTab = 'receipt';
+    let toastTimer = null;
+
+    function isAndroidApp() {
+      return typeof window.ATNAndroid === 'object' && window.ATNAndroid !== null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Local timezone safe YYYY-MM-DD (avoids IST before 5:30 AM yesterday bug)
+    function getLocalToday() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(msg) {
+      if (isAndroidApp() && typeof window.ATNAndroid.showToast === 'function') {
+        try {
+          window.ATNAndroid.showToast(msg);
+          return;
+        } catch (e) {}
+      }
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function switchTab(name) {
+      currentTab = name;
+      ['receipt', 'history', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === name);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === name);
+      });
+      document.getElementById('statusBar').style.display = (name === 'settings') ? 'none' : 'flex';
+      if (name === 'history') {
+        populateCollectorFilter();
+        renderAll();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Called from Android hardware Back button
+    window.handleAndroidBack = function() {
+      if (currentTab !== 'receipt') {
+        switchTab('receipt');
+        return true;
+      }
+      if (editingIndex !== null) {
+        if (confirm('एडिट मोड रद्द करें?')) {
+          cancelEdit();
+        }
+        return true;
+      }
+      return false;
+    };
+
+    function getSheetUrl() {
+      return (localStorage.getItem(SHEET_URL_KEY) || DEFAULT_CLOUD_SHEET_URL || '').trim();
+    }
+
+    function getAppShareLink() {
+      return (localStorage.getItem(APP_LINK_KEY) || DEFAULT_APP_SHARE_LINK || '').trim();
+    }
+
+    function isSheetConfigured() {
+      const u = getSheetUrl();
+      return !!u && u.startsWith('http') && !u.includes('YAHAN_APNA');
+    }
+
+    function saveCloudSettings() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      const link = document.getElementById('appLinkInput').value.trim();
+      if (url && !/^https?:\/\//i.test(url)) {
+        alert('कृपया सही https:// Google Apps Script URL डालें।');
+        return;
+      }
+      if (link && !/^https?:\/\//i.test(link)) {
+        alert('कृपया सही https:// App Link डालें।');
+        return;
+      }
+      localStorage.setItem(SHEET_URL_KEY, url);
+      localStorage.setItem(APP_LINK_KEY, link);
+      updateSyncStatusBadge();
+      showToast('✓ सेटिंग सेव हो गई');
+    }
+
+    function updateSyncStatusBadge(customText, cls) {
+      const el = document.getElementById('syncStatus');
+      if (customText) {
+        el.textContent = customText;
+        el.className = 'sync-pill ' + (cls || '');
+        return;
+      }
+      if (!isSheetConfigured()) {
+        el.textContent = 'Local Save';
+        el.className = 'sync-pill';
+      } else {
+        el.textContent = 'Sheet Ready';
+        el.className = 'sync-pill ok';
+      }
+    }
+
+    function normalizePhone(raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (digits.length === 10) digits = '91' + digits;
+      return digits;
+    }
+
+    function saveSharePhone() {
+      localStorage.setItem(SHARE_PHONE_KEY, document.getElementById('sharePhone').value.trim());
+    }
+
+    function saveCollectorInfo() {
+      const name = document.getElementById('collectorName').value.trim();
+      localStorage.setItem(COLLECTOR_KEY, name);
+      document.getElementById('collectorBadge').textContent = name ? `👤 साथी: ${name}` : '👤 साथी: नाम सेट करें';
+    }
+
+    function getCollectorName() {
+      return (document.getElementById('collectorName')?.value || localStorage.getItem(COLLECTOR_KEY) || '').trim();
+    }
+
+    // Built-in Party Book (works offline and in all browsers!)
+    function getPartyBook() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PARTY_BOOK_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function setPartyBook(list) {
+      localStorage.setItem(PARTY_BOOK_KEY, JSON.stringify(list));
+      renderPartySuggestions();
+    }
+
+    function upsertPartyInBook(name, phone) {
+      const cleanName = (name || '').trim();
+      const cleanPhone = normalizePhone(phone || '');
+      if (!cleanName) return;
+      const book = getPartyBook();
+      const idx = book.findIndex(p => p.name.toLowerCase() === cleanName.toLowerCase());
+      if (idx >= 0) {
+        if (cleanPhone) book[idx].phone = cleanPhone;
+        book[idx].name = cleanName;
+      } else {
+        book.push({ name: cleanName, phone: cleanPhone });
+      }
+      book.sort((a, b) => a.name.localeCompare(b.name));
+      setPartyBook(book);
+    }
+
+    function renderPartySuggestions() {
+      const dl = document.getElementById('partySuggestions');
+      if (!dl) return;
+      dl.innerHTML = getPartyBook().map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('');
+    }
+
+    function maybeFillPartyPhone() {
+      const name = document.getElementById('partyName').value.trim().toLowerCase();
+      if (!name || document.getElementById('partyPhone').value.trim()) return;
+      const found = getPartyBook().find(p => p.name.toLowerCase() === name && p.phone);
+      if (found) document.getElementById('partyPhone').value = found.phone;
+    }
+
+    function openPartyBook(target, showFallbackHint = false) {
+      partyBookTarget = target || 'party';
+      document.getElementById('partyBookHint').style.display = showFallbackHint ? 'block' : 'none';
+      document.getElementById('partyBookSearch').value = '';
+      document.getElementById('newPartyName').value = '';
+      document.getElementById('newPartyPhone').value = '';
+      renderPartyBookList();
+      document.getElementById('partyBookModal').classList.add('open');
+    }
+
+    function closePartyBook() {
+      document.getElementById('partyBookModal').classList.remove('open');
+    }
+
+    function getFilteredPartyBook() {
+      const q = (document.getElementById('partyBookSearch')?.value || '').trim().toLowerCase();
+      return getPartyBook().filter(p => !q || p.name.toLowerCase().includes(q) || (p.phone || '').includes(q));
+    }
+
+    function selectPartyFromBook(idx) {
+      const p = getFilteredPartyBook()[idx];
+      if (!p) return;
+      if (partyBookTarget === 'share') {
+        if (p.phone) {
+          document.getElementById('sharePhone').value = p.phone;
+          saveSharePhone();
+        }
+      } else {
+        document.getElementById('partyName').value = p.name;
+        if (p.phone) document.getElementById('partyPhone').value = p.phone;
+      }
+      closePartyBook();
+      showToast(`✓ ${p.name} चुना गया`);
+    }
+
+    function deletePartyFromBook(idx, ev) {
+      ev.stopPropagation();
+      const target = getFilteredPartyBook()[idx];
+      if (!target) return;
+      setPartyBook(getPartyBook().filter(p => p.name !== target.name));
+      renderPartyBookList();
+    }
+
+    function renderPartyBookList() {
+      const el = document.getElementById('partyBookList');
+      const list = getFilteredPartyBook();
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-state" style="padding:18px;">अभी कोई पार्टी सेव नहीं है। नीचे से जोड़ें या रसीद सेव करें।</div>';
+        return;
+      }
+      el.innerHTML = list.map((p, i) => `
+        <div class="party-item" onclick="selectPartyFromBook(${i})">
+          <div style="min-width:0;">
+            <div class="party-item-name">${escapeHtml(p.name)}</div>
+            <div class="party-item-phone">${escapeHtml(p.phone || 'नंबर नहीं')}</div>
+          </div>
+          <button type="button" class="party-del" onclick="deletePartyFromBook(${i}, event)">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addPartyToBook() {
+      const name = document.getElementById('newPartyName').value.trim();
+      const phone = normalizePhone(document.getElementById('newPartyPhone').value.trim());
+      if (!name) { showToast('पार्टी का नाम लिखें'); return; }
+      upsertPartyInBook(name, phone);
+      if (partyBookTarget === 'share') {
+        if (phone) { document.getElementById('sharePhone').value = phone; saveSharePhone(); }
+      } else {
+        document.getElementById('partyName').value = name;
+        if (phone) document.getElementById('partyPhone').value = phone;
+      }
+      closePartyBook();
+      showToast(`✓ ${name} पार्टी बुक में जुड़ गई`);
+    }
+
+    function importVcfContacts(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '');
+        const cards = text.split(/BEGIN:VCARD/i).slice(1);
+        let added = 0;
+        const book = getPartyBook();
+        cards.forEach(card => {
+          const fnMatch = card.match(/^FN[^:]*:(.+)$/im);
+          const telMatch = card.match(/^TEL[^:]*:(.+)$/im);
+          const name = fnMatch ? fnMatch[1].trim() : '';
+          const phone = telMatch ? normalizePhone(telMatch[1].trim()) : '';
+          if (name && phone && !book.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+            book.push({ name, phone });
+            added++;
+          }
+        });
+        book.sort((a, b) => a.name.localeCompare(b.name));
+        setPartyBook(book);
+        renderPartyBookList();
+        showToast(`✓ ${added} संपर्क पार्टी बुक में जुड़े`);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Native contact picker bridge + Web Contact Picker API fallback
+    window.onAndroidContactPicked = function(target, name, phone) {
+      const cleanPhone = normalizePhone(phone || '');
+      if (target === 'share') {
+        if (cleanPhone) {
+          document.getElementById('sharePhone').value = cleanPhone;
+          saveSharePhone();
+        }
+        if (name && !getCollectorName()) {
+          document.getElementById('collectorName').value = name;
+          saveCollectorInfo();
+        }
+        showToast('✓ नंबर जुड़ गया');
+      } else {
+        if (name && !document.getElementById('partyName').value.trim()) {
+          document.getElementById('partyName').value = name;
+        }
+        if (cleanPhone) {
+          document.getElementById('partyPhone').value = cleanPhone;
+        }
+        if (name) upsertPartyInBook(name, cleanPhone);
+        showToast('✓ पार्टी संपर्क जुड़ गया');
+      }
+    };
+
+    async function pickContact(target) {
+      if (isAndroidApp() && typeof window.ATNAndroid.pickContact === 'function') {
+        window.ATNAndroid.pickContact(target);
+        return;
+      }
+      if ('contacts' in navigator && 'select' in navigator.contacts) {
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            window.onAndroidContactPicked(
+              target,
+              (c.name && c.name[0]) ? c.name[0] : '',
+              (c.tel && c.tel[0]) ? c.tel[0] : ''
+            );
+            return;
+          }
+        } catch (e) {}
+      }
+      openPartyBook(target, true);
+    }
+
+    function openExternalUrl(url) {
+      if (isAndroidApp() && typeof window.ATNAndroid.openUrl === 'function') {
+        window.ATNAndroid.openUrl(url);
+      } else {
+        window.open(url, '_blank', 'noopener');
+      }
+    }
+
+    function sendAppOnWhatsApp() {
+      const phone = normalizePhone(document.getElementById('sharePhone').value.trim());
+      const collector = getCollectorName();
+      const link = getAppShareLink();
+      const linkText = link && !link.includes('YAHAN_APNA') ? link : '(सेटिंग में Live App Link सेट करें)';
+      const lines = [
+        'नमस्ते!',
+        `ATN Collection App लिंक: ${linkText}`,
+        collector ? `साथी: ${collector}` : '',
+        'खोलते ही सेटिंग में अपना नाम डालें और कलेक्शन एंट्री करें।'
+      ].filter(Boolean);
+      const msg = encodeURIComponent(lines.join('\n'));
+      openExternalUrl(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`);
+    }
+
+    function getReceipts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setReceipts(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateNavBadge(list.length);
+    }
+
+    function updateNavBadge(count) {
+      const b = document.getElementById('navCountBadge');
+      if (b) b.textContent = count;
+    }
+
+    function computeNextReceiptNo(list) {
+      const saved = parseInt(localStorage.getItem(NUM_KEY) || '1', 10);
+      const maxExisting = list.reduce((m, r) => Math.max(m, Number(r.no) || 0), 0);
+      const nextNo = Math.max(isNaN(saved) ? 1 : saved, maxExisting + 1, 1);
+      localStorage.setItem(NUM_KEY, String(nextNo));
+      return nextNo;
+    }
+
+    function getNextReceiptNo() {
+      return computeNextReceiptNo(getReceipts());
+    }
+
+    function setReceiptNoLabel(no) {
+      document.getElementById('receiptNoDisplay').textContent = `🔒 ${no}`;
+    }
+
+    function valNum(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function fmt(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function fmtPlain(n) {
+      return '₹' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
+    }
+
+    async function syncToSheet(entry) {
+      if (!isSheetConfigured()) {
+        updateSyncStatusBadge('Local Save', '');
+        return;
+      }
+      try {
+        updateSyncStatusBadge('Syncing...', 'busy');
+        await fetch(getSheetUrl(), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+        updateSyncStatusBadge('✓ Sheet Synced', 'ok');
+      } catch (e) {
+        updateSyncStatusBadge('⚠ Offline Saved', 'err');
+      }
+    }
+
+    async function fetchFromSheet() {
+      if (!isSheetConfigured()) {
+        showToast('सेटिंग में Google Sheet URL डालें');
+        updateSyncStatusBadge('URL सेट नहीं', '');
+        return;
+      }
+      try {
+        updateSyncStatusBadge('Loading...', 'busy');
+        const res = await fetch(getSheetUrl());
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.receipts)) {
+          setReceipts(data.receipts);
+          computeNextReceiptNo(data.receipts);
+          if (editingIndex === null) setReceiptNoLabel(getNextReceiptNo());
+          populateCollectorFilter();
+          renderAll();
+          updateSyncStatusBadge(`✓ Synced (${data.receipts.length})`, 'ok');
+          showToast(`✓ ${data.receipts.length} रसीदें ताज़ा हुईं`);
+        } else {
+          updateSyncStatusBadge('⚠ Invalid Response', 'err');
+          showToast('Sheet से सही डेटा नहीं मिला');
+        }
+      } catch (e) {
+        updateSyncStatusBadge('⚠ Fetch Failed', 'err');
+        showToast('Sheet से कनेक्ट नहीं हो सका');
+      }
+    }
+
+    function buildDenomUI() {
+      document.getElementById('denomList').innerHTML = DENOMS.map(d => `
+        <div class="denom-row">
+          <div class="denom-val">₹${d}</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" aria-label="Decrease ${d}" onclick="stepDenom(${d}, -1)">−</button>
+            <input type="number" min="0" inputmode="numeric" id="d_${d}" placeholder="0" oninput="updateLiveTotal()" />
+            <button type="button" class="step-btn" aria-label="Increase ${d}" onclick="stepDenom(${d}, 1)">+</button>
+          </div>
+          <div class="denom-eq" id="eq_${d}">₹0</div>
+        </div>
+      `).join('');
+    }
+
+    function stepDenom(d, delta) {
+      const el = document.getElementById(`d_${d}`);
+      const cur = Math.floor(parseFloat(el.value) || 0);
+      const next = Math.max(0, cur + delta);
+      el.value = next === 0 ? '' : String(next);
+      updateLiveTotal();
+    }
+
+    function getCashCounterData() {
+      let totalNotes = 0, denomSum = 0, parts = [], counts = {};
+      DENOMS.forEach(d => {
+        const count = Math.floor(valNum(`d_${d}`));
+        counts[d] = count;
+        const sub = d * count;
+        const eqEl = document.getElementById(`eq_${d}`);
+        if (eqEl) eqEl.textContent = fmt(sub);
+        if (count > 0) {
+          totalNotes += count;
+          denomSum += sub;
+          parts.push(`${d}x${count}=${sub}`);
+        }
+      });
+      const manual = valNum('manualCashAmt');
+      return {
+        totalNotes,
+        denomSum,
+        manual,
+        totalCash: denomSum + manual,
+        breakdown: parts.join(', '),
+        counts
+      };
+    }
+
+    function updateTallyStatus(grandTotal) {
+      const raw = document.getElementById('tallyAmount').value.trim();
+      const statusEl = document.getElementById('tallyStatus');
+      if (raw === '') {
+        statusEl.className = 'tally-status tally-neutral';
+        statusEl.textContent = 'Tally राशि डालें तो मिलान दिखेगा।';
+        return;
+      }
+      const tally = parseFloat(raw) || 0;
+      const diff = grandTotal - tally;
+      if (Math.abs(diff) < 0.01) {
+        statusEl.className = 'tally-status tally-ok';
+        statusEl.textContent = `✓ Tally Matched (${fmt(tally)})`;
+      } else if (diff > 0) {
+        statusEl.className = 'tally-status tally-diff';
+        statusEl.textContent = `⚠ अधिक (Extra): ${fmt(diff)}`;
+      } else {
+        statusEl.className = 'tally-status tally-diff';
+        statusEl.textContent = `⚠ कम (Short): ${fmt(Math.abs(diff))}`;
+      }
+    }
+
+    function updateLiveTotal() {
+      const c = getCashCounterData();
+      const upi = valNum('upiAmt');
+      const cheque = valNum('chequeAmt');
+      const grand = c.totalCash + upi + cheque;
+      document.getElementById('totalNotes').textContent = c.totalNotes;
+      document.getElementById('cashTotalDisplay').textContent = fmt(c.totalCash);
+      document.getElementById('receiptTotalTop').textContent = fmt(grand);
+      document.getElementById('liveTotal').textContent = fmt(grand);
+      updateTallyStatus(grand);
+    }
+
+    function clearCashCounter() {
+      DENOMS.forEach(d => {
+        const el = document.getElementById(`d_${d}`);
+        if (el) el.value = '';
+      });
+      document.getElementById('manualCashAmt').value = '';
+      document.getElementById('cashNote').value = '';
+      updateLiveTotal();
+    }
+
+    function readForm() {
+      const no = (editingIndex !== null && editingReceiptNo !== null) ? editingReceiptNo : getNextReceiptNo();
+      const c = getCashCounterData();
+      const upi = valNum('upiAmt');
+      const cheque = valNum('chequeAmt');
+      const tallyRaw = document.getElementById('tallyAmount').value.trim();
+      return {
+        no,
+        collector: getCollectorName(),
+        date: document.getElementById('receiptDate').value || getLocalToday(),
+        name: document.getElementById('partyName').value.trim(),
+        phone: normalizePhone(document.getElementById('partyPhone').value.trim()),
+        tally: tallyRaw === '' ? null : (parseFloat(tallyRaw) || 0),
+        cash: c.totalCash,
+        cashBreakdown: c.breakdown,
+        cashCounts: c.counts,
+        cashManual: c.manual,
+        cashNotesCount: c.totalNotes,
+        cashNote: document.getElementById('cashNote').value.trim(),
+        upi,
+        cheque,
+        chequeDate: document.getElementById('chequeDate').value,
+        remarks: document.getElementById('remarks').value.trim(),
+        total: c.totalCash + upi + cheque
+      };
+    }
+
+    function buildReceiptText(r) {
+      const lines = [
+        '॥ श्री अरिहंतः नमः ॥',
+        `*ATN RECEIPT #${r.no}*`,
+        `दिनांक: ${r.date}`,
+        r.collector ? `साथी: ${r.collector}` : '',
+        `पार्टी: ${r.name}`
+      ].filter(Boolean);
+      if (r.cash > 0) lines.push(`Cash: ${fmtPlain(r.cash)}${r.cashBreakdown ? ' (' + r.cashBreakdown + ')' : ''}`);
+      if (r.upi > 0) lines.push(`Online/UPI: ${fmtPlain(r.upi)}`);
+      if (r.cheque > 0) lines.push(`Cheque: ${fmtPlain(r.cheque)}${r.chequeDate ? ' (' + r.chequeDate + ')' : ''}`);
+      if (r.tally !== null && r.tally !== undefined) lines.push(`Tally: ${fmtPlain(r.tally)}`);
+      if (r.remarks) lines.push(`नोट: ${r.remarks}`);
+      lines.push(`*कुल: ${fmtPlain(r.total)}*`);
+      return lines.join('\n');
+    }
+
+    function resetFormAfterSave(nextNo) {
+      setReceiptNoLabel(nextNo);
+      ['partyName', 'partyPhone', 'tallyAmount', 'upiAmt', 'chequeAmt', 'chequeDate', 'remarks'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('receiptDate').value = getLocalToday();
+      clearCashCounter();
+      editingIndex = null;
+      editingReceiptNo = null;
+      document.getElementById('editBanner').style.display = 'none';
+      document.getElementById('saveBtn').textContent = '💾 रसीद सेव करें';
+    }
+
+    function resetCurrentFormConfirm() {
+      if (editingIndex !== null) {
+        cancelEdit();
+        return;
+      }
+      if (confirm('फ़ॉर्म की जानकारी साफ़ करें?')) {
+        resetFormAfterSave(getNextReceiptNo());
+      }
+    }
+
+    async function saveReceipt() {
+      const entry = readForm();
+      if (!entry.name) {
+        alert('कृपया दुकान / पार्टी का नाम भरें।');
+        document.getElementById('partyName').focus();
+        return;
+      }
+      if (entry.total <= 0) {
+        alert('कृपया Cash, Online/UPI या Cheque राशि भरें।');
+        return;
+      }
+      upsertPartyInBook(entry.name, entry.phone);
+      const list = getReceipts();
+      const wasEdit = editingIndex !== null;
+      if (wasEdit) {
+        list[editingIndex] = entry;
+        setReceipts(list);
+        resetFormAfterSave(computeNextReceiptNo(list));
+        showToast(`✓ रसीद #${entry.no} अपडेट हो गई`);
+      } else {
+        list.push(entry);
+        setReceipts(list);
+        localStorage.setItem(NUM_KEY, String(Number(entry.no) + 1));
+        resetFormAfterSave(computeNextReceiptNo(list));
+        showToast(`✓ रसीद #${entry.no} सेव हो गई`);
+      }
+      populateCollectorFilter();
+      renderAll();
+      await syncToSheet(entry);
+    }
+
+    function editReceipt(idx) {
+      const r = getReceipts()[idx];
+      if (!r) return;
+      editingIndex = idx;
+      editingReceiptNo = r.no;
+      setReceiptNoLabel(r.no);
+      if (r.collector) {
+        document.getElementById('collectorName').value = r.collector;
+        saveCollectorInfo();
+      }
+      document.getElementById('receiptDate').value = r.date || getLocalToday();
+      document.getElementById('partyName').value = r.name || '';
+      document.getElementById('partyPhone').value = r.phone || '';
+      document.getElementById('tallyAmount').value = (r.tally !== null && r.tally !== undefined) ? r.tally : '';
+      document.getElementById('manualCashAmt').value = r.cashManual || '';
+      document.getElementById('cashNote').value = r.cashNote || '';
+      document.getElementById('upiAmt').value = r.upi || '';
+      document.getElementById('chequeAmt').value = r.cheque || '';
+      document.getElementById('chequeDate').value = r.chequeDate || '';
+      document.getElementById('remarks').value = r.remarks || '';
+      DENOMS.forEach(d => {
+        const el = document.getElementById(`d_${d}`);
+        if (el) el.value = (r.cashCounts && r.cashCounts[d]) ? r.cashCounts[d] : '';
+      });
+      updateLiveTotal();
+      document.getElementById('editBannerText').textContent = `रसीद #${r.no} (${r.name}) एडिट मोड में है`;
+      document.getElementById('editBanner').style.display = 'flex';
+      document.getElementById('saveBtn').textContent = '💾 अपडेट सेव करें';
+      switchTab('receipt');
+    }
+
+    function deleteCurrentEdit() {
+      if (editingIndex === null || !confirm('क्या आप सच में यह रसीद हटाना चाहते हैं?')) return;
+      const list = getReceipts();
+      const removed = list[editingIndex];
+      list.splice(editingIndex, 1);
+      setReceipts(list);
+      cancelEdit();
+      populateCollectorFilter();
+      renderAll();
+      showToast(`रसीद #${removed ? removed.no : ''} हटाई गई`);
+    }
+
+    function cancelEdit() {
+      resetFormAfterSave(getNextReceiptNo());
+    }
+
+    function shareWhatsApp() {
+      const r = readForm();
+      if (!r.name || r.total <= 0) {
+        alert('पहले पार्टी का नाम और राशि भरें।');
+        return;
+      }
+      const text = encodeURIComponent(buildReceiptText(r));
+      openExternalUrl(r.phone ? `https://wa.me/${r.phone}?text=${text}` : `https://wa.me/?text=${text}`);
+    }
+
+    function shareSathiSummary() {
+      const list = getFilteredReceipts();
+      if (!list.length) {
+        alert('भेजने के लिए कोई रसीद नहीं है।');
+        return;
+      }
+      let cash = 0, upi = 0, cheque = 0, notes = 0;
+      list.forEach(r => {
+        cash += Number(r.cash) || 0;
+        upi += Number(r.upi) || 0;
+        cheque += Number(r.cheque) || 0;
+        notes += Number(r.cashNotesCount) || 0;
+      });
+      const selected = document.getElementById('filterCollector').value || getCollectorName() || 'सभी साथी';
+      const dateFilter = document.getElementById('filterDate').value;
+      const lines = [
+        '॥ श्री अरिहंतः नमः ॥',
+        '*ATN Collection Summary*',
+        dateFilter ? `दिनांक: ${dateFilter}` : `दिनांक: ${getLocalToday()}`,
+        `साथी: ${selected}`,
+        `रसीदें: ${list.length}`,
+        `Cash: ${fmtPlain(cash)} (${notes} नोट)`,
+        `Online/UPI: ${fmtPlain(upi)}`,
+        `Cheque: ${fmtPlain(cheque)}`,
+        `*कुल: ${fmtPlain(cash + upi + cheque)}*`
+      ];
+      openExternalUrl(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`);
+    }
+
+    function printCleanPDF() {
+      const today = getLocalToday();
+      const selected = document.getElementById('filterCollector').value || 'सभी साथी';
+      const dateFilter = document.getElementById('filterDate').value || 'सभी तारीखें';
+      const list = getFilteredReceipts();
+      document.getElementById('reportDateText').textContent =
+        `प्रिंट दिनांक: ${today} | फ़िल्टर: ${selected} | ${dateFilter} | रसीदें: ${list.length}`;
+      renderPrintReport(list);
+      if (isAndroidApp() && typeof window.ATNAndroid.printPage === 'function') {
+        window.ATNAndroid.printPage(`ATN_Collection_${today}`);
+      } else {
+        window.print();
+      }
+    }
+
+    function exportCSV() {
+      const list = getFilteredReceipts();
+      if (!list.length) {
+        showToast('एक्सपोर्ट के लिए कोई रसीद नहीं है');
+        return;
+      }
+      const headers = ['No', 'Collector', 'Date', 'Party', 'Phone', 'Cash', 'Notes', 'UPI', 'Cheque', 'ChequeDate', 'Tally', 'Remarks', 'Total'];
+      const rows = list.map(r => [
+        r.no, r.collector || '', r.date, r.name, r.phone || '',
+        r.cash, r.cashBreakdown || '', r.upi, r.cheque, r.chequeDate || '',
+        r.tally ?? '', r.remarks || '', r.total
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const filename = `atn_collection_${getLocalToday()}.csv`;
+
+      if (isAndroidApp() && typeof window.ATNAndroid.shareCsv === 'function') {
+        window.ATNAndroid.shareCsv(filename, csv);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'ATN Collection App',
+        version: 9,
+        exportedAt: new Date().toISOString(),
+        collector: getCollectorName(),
+        nextNo: localStorage.getItem(NUM_KEY) || '1',
+        receipts: getReceipts()
+      };
+      const json = JSON.stringify(payload, null, 2);
+      const filename = `atn_backup_${getLocalToday()}.json`;
+      if (isAndroidApp() && typeof window.ATNAndroid.shareFile === 'function') {
+        window.ATNAndroid.shareFile(filename, json, 'application/json');
+        return;
+      }
+      if (isAndroidApp() && typeof window.ATNAndroid.shareCsv === 'function') {
+        window.ATNAndroid.shareCsv(filename, json);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8;' }));
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const list = Array.isArray(data) ? data : (Array.isArray(data.receipts) ? data.receipts : null);
+          if (!list) throw new Error('Invalid format');
+          if (!confirm(`${list.length} रसीदें मिलीं। क्या इन्हें लोकल डेटा में इम्पोर्ट करें?`)) return;
+          setReceipts(list);
+          computeNextReceiptNo(list);
+          if (data.collector && !getCollectorName()) {
+            document.getElementById('collectorName').value = data.collector;
+            saveCollectorInfo();
+          }
+          setReceiptNoLabel(getNextReceiptNo());
+          populateCollectorFilter();
+          renderAll();
+          showToast(`✓ ${list.length} रसीदें इम्पोर्ट हो गईं`);
+        } catch (err) {
+          alert('गलत बैकअप फ़ाइल है।');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearFilters() {
+      document.getElementById('filterCollector').value = '';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('searchParty').value = '';
+      renderAll();
+    }
+
+    function populateCollectorFilter() {
+      const sel = document.getElementById('filterCollector');
+      const prev = sel.value;
+      const names = [...new Set(getReceipts().map(r => (r.collector || '').trim()).filter(Boolean))];
+      sel.innerHTML = '<option value="">सभी साथी (All)</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (names.includes(prev)) sel.value = prev;
+    }
+
+    function getFilteredReceipts() {
+      const collectorFilter = document.getElementById('filterCollector').value;
+      const dateFilter = document.getElementById('filterDate').value;
+      const q = (document.getElementById('searchParty').value || '').trim().toLowerCase();
+      return getReceipts().filter(r => {
+        if (collectorFilter && (r.collector || '').trim() !== collectorFilter) return false;
+        if (dateFilter && (r.date || '') !== dateFilter) return false;
+        if (q && !(String(r.name || '').toLowerCase().includes(q) || String(r.no || '').includes(q))) return false;
+        return true;
+      });
+    }
+
+    function renderPrintReport(list) {
+      let tCash = 0, tUpi = 0, tCheque = 0, tNotes = 0, tTally = 0, hasTally = false;
+      const denomTotals = {};
+      DENOMS.forEach(d => denomTotals[d] = 0);
+
+      const tbody = document.getElementById('printTableBody');
+      tbody.innerHTML = list.map(r => {
+        tCash += Number(r.cash) || 0;
+        tUpi += Number(r.upi) || 0;
+        tCheque += Number(r.cheque) || 0;
+        tNotes += Number(r.cashNotesCount) || 0;
+        if (r.tally !== null && r.tally !== undefined) {
+          tTally += Number(r.tally) || 0;
+          hasTally = true;
+        }
+        DENOMS.forEach(d => {
+          if (r.cashCounts && r.cashCounts[d]) denomTotals[d] += Number(r.cashCounts[d]) || 0;
+        });
+
+        const tallyDiff = (r.tally !== null && r.tally !== undefined)
+          ? (Math.abs(r.total - r.tally) < 0.01 ? 'Matched' : fmtPlain(r.total - r.tally))
+          : '';
+        return `
+          <tr>
+            <td>${escapeHtml(r.no)}</td>
+            <td>${escapeHtml(r.date)}</td>
+            <td><b>${escapeHtml(r.name)}</b>${r.collector ? `<div class="muted-small">साथी: ${escapeHtml(r.collector)}</div>` : ''}</td>
+            <td>${r.cash > 0 ? `<b>${fmtPlain(r.cash)}</b>${r.cashBreakdown ? `<div class="muted-small">${escapeHtml(r.cashBreakdown)}</div>` : ''}` : '-'}</td>
+            <td>${r.upi > 0 ? fmtPlain(r.upi) : '-'}</td>
+            <td>${r.cheque > 0 ? fmtPlain(r.cheque) : '-'}</td>
+            <td>${(r.tally !== null && r.tally !== undefined) ? `${fmtPlain(r.tally)}<div class="muted-small">${tallyDiff}</div>` : '-'}</td>
+            <td><b>${fmtPlain(r.total)}</b></td>
+          </tr>
+        `;
+      }).join('');
+
+      const grand = tCash + tUpi + tCheque;
+      document.getElementById('printSummary').innerHTML = `
+        <div>Cash<br/>${fmtPlain(tCash)} (${tNotes} नोट)</div>
+        <div>Online/UPI<br/>${fmtPlain(tUpi)}</div>
+        <div>Cheque<br/>${fmtPlain(tCheque)}</div>
+        <div>कुल संग्रह<br/>${fmtPlain(grand)}${hasTally ? `<br/><span class="muted-small">Tally: ${fmtPlain(tTally)}</span>` : ''}</div>
+      `;
+      document.getElementById('printDenoms').innerHTML =
+        `<b>Denomination Breakdown:</b> ` +
+        DENOMS.map(d => `₹${d} × ${denomTotals[d]}`).join(' &nbsp;|&nbsp; ');
+    }
+
+    function renderAll() {
+      const all = getReceipts();
+      updateNavBadge(all.length);
+      const list = getFilteredReceipts();
+      document.getElementById('receiptCountLabel').textContent = list.length;
+
+      let tCash = 0, tUpi = 0, tCheque = 0, tNotes = 0, tTally = 0, hasTally = false;
+      const denomTotals = {};
+      DENOMS.forEach(d => denomTotals[d] = 0);
+
+      list.forEach(r => {
+        tCash += Number(r.cash) || 0;
+        tUpi += Number(r.upi) || 0;
+        tCheque += Number(r.cheque) || 0;
+        tNotes += Number(r.cashNotesCount) || 0;
+        if (r.tally !== null && r.tally !== undefined) {
+          tTally += Number(r.tally) || 0;
+          hasTally = true;
+        }
+        DENOMS.forEach(d => {
+          if (r.cashCounts && r.cashCounts[d]) denomTotals[d] += Number(r.cashCounts[d]) || 0;
+        });
+      });
+
+      const grand = tCash + tUpi + tCheque;
+      document.getElementById('summaryBox').innerHTML = `
+        <div class="sum-box">
+          <div class="sum-box-label">💵 Cash (${tNotes} नोट)</div>
+          <div class="sum-box-val">${fmt(tCash)}</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-box-label">📱 Online / UPI</div>
+          <div class="sum-box-val">${fmt(tUpi)}</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-box-label">🧾 Cheque</div>
+          <div class="sum-box-val">${fmt(tCheque)}</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-box-label">${hasTally ? '⚖️ Tally अंतर' : '📋 रसीदें'}</div>
+          <div class="sum-box-val">${hasTally ? fmt(grand - tTally) : list.length}</div>
+        </div>
+        <div class="sum-box grand">
+          <div class="sum-box-label">कुल संग्रह (Grand Total)</div>
+          <div class="sum-box-val">${fmt(grand)}</div>
+        </div>
+      `;
+
+      document.getElementById('denomChips').innerHTML = DENOMS.map(d =>
+        `<span class="denom-chip ${denomTotals[d] > 0 ? 'nonzero' : ''}">₹${d} × ${denomTotals[d]}</span>`
+      ).join('');
+
+      const listEl = document.getElementById('receiptCardList');
+      if (!list.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            कोई रसीद नहीं मिली।<br/>
+            "रसीद" टैब से नई रसीद सेव करें।
+          </div>
+        `;
+      } else {
+        // Show newest receipts first for easy mobile access
+        const ordered = [...list].reverse();
+        listEl.innerHTML = ordered.map(r => {
+          const realIdx = all.indexOf(r);
+          const pills = [];
+          if (r.cash > 0) pills.push(`<span class="mode-pill cash">Cash ${fmt(r.cash)}</span>`);
+          if (r.upi > 0) pills.push(`<span class="mode-pill upi">UPI ${fmt(r.upi)}</span>`);
+          if (r.cheque > 0) pills.push(`<span class="mode-pill cheque">Cheque ${fmt(r.cheque)}</span>`);
+          if (r.tally !== null && r.tally !== undefined) {
+            const diff = r.total - r.tally;
+            if (Math.abs(diff) < 0.01) {
+              pills.push(`<span class="mode-pill tally-ok">✓ Tally OK</span>`);
+            } else {
+              pills.push(`<span class="mode-pill tally-diff">अंतर ${fmt(diff)}</span>`);
+            }
+          }
+          return `
+            <div class="r-card" onclick="editReceipt(${realIdx})">
+              <div class="r-card-top">
+                <div style="min-width:0;">
+                  <span class="r-card-no">#${escapeHtml(r.no)}</span>
+                  <span class="r-card-title">${escapeHtml(r.name)}</span>
+                </div>
+                <div class="r-card-total">${fmt(r.total)}</div>
+              </div>
+              <div class="r-card-meta">
+                📅 ${escapeHtml(r.date)}${r.collector ? ` &nbsp;•&nbsp; 👤 ${escapeHtml(r.collector)}` : ''}${r.remarks ? ` &nbsp;•&nbsp; ${escapeHtml(r.remarks)}` : ''}
+              </div>
+              ${pills.length ? `<div class="r-card-modes">${pills.join('')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderPrintReport(list);
+    }
+
+    function clearDay() {
+      if (confirm('इस फ़ोन का लोकल डेटा साफ़ करें? (Google Sheet का डेटा सुरक्षित रहेगा)')) {
+        localStorage.removeItem(STORAGE_KEY);
+        cancelEdit();
+        populateCollectorFilter();
+        renderAll();
+        showToast('लोकल डेटा साफ़ हो गया');
+      }
+    }
+
+    function initApp() {
+      buildDenomUI();
+      document.getElementById('receiptDate').value = getLocalToday();
+      document.getElementById('collectorName').value = localStorage.getItem(COLLECTOR_KEY) || '';
+      document.getElementById('sharePhone').value = localStorage.getItem(SHARE_PHONE_KEY) || '';
+      document.getElementById('sheetUrlInput').value = getSheetUrl();
+      document.getElementById('appLinkInput').value = getAppShareLink();
+      saveCollectorInfo();
+      renderPartySuggestions();
+
+      setReceiptNoLabel(getNextReceiptNo());
+      updateLiveTotal();
+      populateCollectorFilter();
+      renderAll();
+
+      if (isAndroidApp()) {
+        let v = '';
+        try { v = window.ATNAndroid.getAppVersion(); } catch (e) {}
+        document.getElementById('platformInfo').textContent = `Android App Mode${v ? ' (v' + v + ')' : ''}`;
+      } else {
+        document.getElementById('platformInfo').textContent = 'Web / Browser Mode';
+      }
+
+      if (isSheetConfigured()) {
+        fetchFromSheet();
+      } else {
+        updateSyncStatusBadge('Local Save', '');
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
